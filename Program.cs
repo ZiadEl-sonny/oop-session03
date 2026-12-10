@@ -1,4 +1,8 @@
-﻿using System.Collections;
+﻿using oop_session02;
+using oop_session02.Delivery;
+using oop_session02.Shipments;
+using oop_session03.Delivery;
+using System.Collections;
 using System.Diagnostics.Metrics;
 using System.Drawing;
 using System.Numerics;
@@ -97,6 +101,112 @@ namespace oop_session03
             #endregion
 
             #endregion
+
+            // a. Create a Driver.
+            Driver driver = new Driver("D001", "Ahmed Mohamed", "01012345678");
+
+            // b. Create a DeliveryCenter.
+            DeliveryCenter deliveryCenter = new DeliveryCenter("Main Delivery Center");
+
+            // c. Assign the Driver to the DeliveryCenter.
+            deliveryCenter.Driver = driver;
+
+            // d. Create one StandardShipment.
+            DeliveryAddress standardAddress = new DeliveryAddress("Cairo", "Abbas El Akkad", 12);
+            StandardShipment standard = new StandardShipment("SH001", "Laptop", 3, 80, standardAddress);
+
+            // e. Create one ExpressShipment.
+            DeliveryAddress expressAddress = new DeliveryAddress("Giza", "El Haram", 25);
+            ExpressShipment express = new ExpressShipment("SH002", "Mobile Phone", 2, 60, expressAddress, 30);
+
+            // f. Create one InternationalShipment.
+            DeliveryAddress internationalAddress = new DeliveryAddress("Alexandria", "Corniche", 7);
+            InternationalShipment international = new InternationalShipment(
+                "SH003", "Television", 8, 120, internationalAddress, "Germany", 100);
+
+            // g. Add all shipments to the DeliveryCenter.
+            deliveryCenter.AddShipment(standard);
+            deliveryCenter.AddShipment(express);
+            deliveryCenter.AddShipment(international);
+
+            PrintSeparator('=');
+            Console.WriteLine("Delivery Center");
+            PrintSeparator('=');
+            Console.WriteLine();
+            Console.WriteLine($"Driver : {deliveryCenter.Driver.FullName}");
+            Console.WriteLine();
+
+            // h. Print all shipments using PrintAllShipments().
+            deliveryCenter.PrintAllShipments();
+
+            // i. Call DeliveryHelper.PrintShipmentDetails() for each shipment.
+            // NOTE : the sheet's Expected Output shows only one line per shipment here
+            // ("Standard Shipment Printed Successfully."), but item 7 says this method
+            // must call shipment.PrintShipment(), so the full block is printed.
+            PrintSeparator('=');
+            Console.WriteLine();
+            Console.WriteLine("Printing Using DeliveryHelper...");
+            Console.WriteLine();
+            DeliveryHelper.PrintShipmentDetails(standard);
+            Console.WriteLine();
+            DeliveryHelper.PrintShipmentDetails(express);
+            Console.WriteLine();
+            DeliveryHelper.PrintShipmentDetails(international);
+            Console.WriteLine();
+
+            // j. Demonstrate both versions of UpdateWeight().
+            PrintSeparator('=');
+            Console.WriteLine();
+            Console.WriteLine("Updating Weight...");
+            Console.WriteLine();
+            Console.WriteLine($"Original Weight : {standard.Weight} KG");
+            Console.WriteLine();
+
+            standard.UpdateWeight(5);
+            Console.WriteLine($"Updated Weight : {standard.Weight} KG");
+            Console.WriteLine();
+
+            standard.UpdateWeight(5, 0.5m);
+            Console.WriteLine($"Updated Weight After Packing : {standard.Weight} KG");
+            Console.WriteLine();
+
+            // k. Build a Shipment[] holding mixed types and print all of them in a loop.
+            PrintSeparator('=');
+            Console.WriteLine();
+            Console.WriteLine("Printing Using Shipment[]...");
+            Console.WriteLine();
+
+            Shipment[] mixedShipments = { standard, express, international };
+
+            foreach (Shipment shipment in mixedShipments)
+            {
+                shipment.PrintShipment();
+                Console.WriteLine();
+            }
+
+            PrintSeparator('=');
+
+            // l. The sealed class and the sealed method are shown here as comments,
+            // so the console output stays identical to the sheet's Expected Output.
+            //
+            // sealed class :
+            //     CompletedShipment completed = new CompletedShipment("SH004", "Tablet", 1, 50, standardAddress);
+            //     completed.PrintShipment();
+            //     // class DeliveredShipment : CompletedShipment { }   // error : cannot inherit from a sealed class
+            //
+            // sealed method :
+            //     PriorityInternationalShipment priority = new PriorityInternationalShipment(
+            //         "SH005", "Monitor", 4, 90, internationalAddress, "Germany", 120);
+            //     Console.WriteLine(priority.GenerateCustomsReport());
+            //     // class SameDayPriority : PriorityInternationalShipment { public override string GenerateCustomsReport() ... }
+            //     // error : the sealed override cannot be overridden again
         }
+
+        static void PrintSeparator(char symbol)
+        {
+            Console.WriteLine(new string(symbol, 42));
+        }
+
+    }
 }
-}
+
